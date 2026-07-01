@@ -92,7 +92,8 @@ with tab1:
         dob = st.date_input(
             "Date of Birth",
             min_value=date(1900, 1, 1),
-            max_value=date.today()
+            max_value=date.today(),
+            format = "DD/MM/YYYY"
         )
 
         email = st.text_input("Email Address")
@@ -145,18 +146,33 @@ with tab1:
             st.info(
                 response.json()["remarks"]
             )
-            time.sleep(3)
+            time.sleep(60)
+
+            st.rerun()
 
 
 
         else:
-
             try:
-                st.error(
-                    response.json()["detail"]
-                )
+                error = response.json()["detail"]
+
+                if isinstance(error, list):
+                    error_message = error[0]["msg"]
+
+                    if "email" in error_message.lower():
+                        st.error("❌ Invalid email address.")
+
+                    elif "date" in error_message.lower():
+                        st.error("❌ Invalid date of birth.")
+
+                    else:
+                        st.error(f"❌ {error_message}")
+
+                else:
+                    st.error(f"❌ {error}")
+
             except Exception:
-                st.error("Something went wrong.")
+                st.error("❌ Something went wrong.")
 
 # -----------------------------
 # VIEW PATIENTS
@@ -268,7 +284,8 @@ with tab3:
                     patient["date_of_birth"]
                 ).date(),
                 min_value=date(1900, 1, 1),
-                max_value=date.today()
+                max_value=date.today(),
+                format = "DD/MM/YYYY"
             )
 
             email = st.text_input(
